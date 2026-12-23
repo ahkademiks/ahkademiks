@@ -175,7 +175,8 @@ button:focus-visible { outline: 3px solid #6d9cf0; outline-offset: 2px; }
 #endstats { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; text-align: left; font-size: 0.78rem; }
 #endstats dt { color: var(--muted); }
 #endstats dd { margin: 0; text-align: right; }
-.rolelist { display: flex; gap: 8px; }
+.rolelist { display: flex; flex-wrap: wrap; gap: 8px; }
+.rolelist .roleopt { flex: 1 0 22%; }
 .roleopt { flex: 1; min-width: 0; text-align: center; font: 500 0.8rem/1.3 var(--font-mono); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 8px 4px; min-height: 48px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .roleopt span { color: var(--muted); font-size: 0.68rem; }
 .roleopt.on { border-color: var(--good); background: rgba(92, 194, 177, 0.12); }
@@ -312,7 +313,8 @@ button:focus-visible { outline: 3px solid #6d9cf0; outline-offset: 2px; }
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <script>
 (function () {
 // ===================== BAHAGI 1: eksena, mapa, mundo =====================
@@ -424,7 +426,15 @@ var ROLES = {
   scout: { name: "Scout", skill: "Sprint", cd: 8, color: "#2e6bd1", text: "#8fb4f5",
     desc: "Sprint: a short burst of speed. Quiet, so zombies won't hear you." },
   builder: { name: "Builder", skill: "Barricade", cd: 10, color: "#8a6a2a", text: "#e3c05a",
-    desc: "Barricade: places a barrier in front of you. Lasts 25 seconds, up to 2 barriers per Builder." }
+    desc: "Barricade: places a barrier in front of you. Lasts 25 seconds, up to 2 barriers per Builder." },
+  medic: { name: "Medic", skill: "Heal Wave", cd: 14, color: "#1f9d6b", text: "#6fe3b0",
+    desc: "Heal Wave: restores 35 HP to you and nearby teammates." },
+  trapper: { name: "Trapper", skill: "Sticky Trap", cd: 12, color: "#8a4fbf", text: "#c99af0",
+    desc: "Sticky Trap: drops a trap that slows zombies for 20 seconds. No damage." },
+  decoy: { name: "Decoy", skill: "Noisy Toy", cd: 14, color: "#c23b7a", text: "#ff8fc2",
+    desc: "Noisy Toy: throws a toy ahead that lures zombies for 6 seconds." },
+  ghost: { name: "Ghost", skill: "Vanish", cd: 18, color: "#5b6b8c", text: "#b9c8ee",
+    desc: "Vanish: zombies can't see you for 5 seconds." }
 };
 
 // Ground at mga gilid
@@ -597,6 +607,8 @@ function footprints(s) {
 
 var MAPS = (function () {
   var out = [], p, i;
+  out.push({ id: "isla", name: "Last Chopper Island", tag: "Lungsod sa isla", bg: 0x1d5f86, ground: 0x4f8a3f, floor: 0x8a8f86, wall: [0x9a9488, 0x7c94a8], h: 2.6,
+    roads: [[4, 63, 192, 7], [4, 130, 192, 7], [63, 4, 7, 192], [130, 4, 7, 192]], shapes: [["d", 8, 8, 54, 54, 8225912], ["d", 138, 8, 54, 54, 12098152], ["d", 138, 70, 54, 60, 7830656], ["d", 72, 138, 56, 48, 7172728], ["d", 138, 138, 54, 54, 9071690], ["d", 72, 72, 56, 56, 10133154], ["d", 4, 63, 192, 7, 3817285], ["d", 7, 66, 4, 0.6, 15914308], ["d", 16, 66, 4, 0.6, 15914308], ["d", 25, 66, 4, 0.6, 15914308], ["d", 34, 66, 4, 0.6, 15914308], ["d", 43, 66, 4, 0.6, 15914308], ["d", 52, 66, 4, 0.6, 15914308], ["d", 61, 66, 4, 0.6, 15914308], ["d", 70, 66, 4, 0.6, 15914308], ["d", 79, 66, 4, 0.6, 15914308], ["d", 88, 66, 4, 0.6, 15914308], ["d", 97, 66, 4, 0.6, 15914308], ["d", 106, 66, 4, 0.6, 15914308], ["d", 115, 66, 4, 0.6, 15914308], ["d", 124, 66, 4, 0.6, 15914308], ["d", 133, 66, 4, 0.6, 15914308], ["d", 142, 66, 4, 0.6, 15914308], ["d", 151, 66, 4, 0.6, 15914308], ["d", 160, 66, 4, 0.6, 15914308], ["d", 169, 66, 4, 0.6, 15914308], ["d", 178, 66, 4, 0.6, 15914308], ["d", 187, 66, 4, 0.6, 15914308], ["d", 4, 130, 192, 7, 3817285], ["d", 7, 133, 4, 0.6, 15914308], ["d", 16, 133, 4, 0.6, 15914308], ["d", 25, 133, 4, 0.6, 15914308], ["d", 34, 133, 4, 0.6, 15914308], ["d", 43, 133, 4, 0.6, 15914308], ["d", 52, 133, 4, 0.6, 15914308], ["d", 61, 133, 4, 0.6, 15914308], ["d", 70, 133, 4, 0.6, 15914308], ["d", 79, 133, 4, 0.6, 15914308], ["d", 88, 133, 4, 0.6, 15914308], ["d", 97, 133, 4, 0.6, 15914308], ["d", 106, 133, 4, 0.6, 15914308], ["d", 115, 133, 4, 0.6, 15914308], ["d", 124, 133, 4, 0.6, 15914308], ["d", 133, 133, 4, 0.6, 15914308], ["d", 142, 133, 4, 0.6, 15914308], ["d", 151, 133, 4, 0.6, 15914308], ["d", 160, 133, 4, 0.6, 15914308], ["d", 169, 133, 4, 0.6, 15914308], ["d", 178, 133, 4, 0.6, 15914308], ["d", 187, 133, 4, 0.6, 15914308], ["d", 63, 4, 7, 192, 3817285], ["d", 66, 7, 0.6, 4, 15914308], ["d", 66, 16, 0.6, 4, 15914308], ["d", 66, 25, 0.6, 4, 15914308], ["d", 66, 34, 0.6, 4, 15914308], ["d", 66, 43, 0.6, 4, 15914308], ["d", 66, 52, 0.6, 4, 15914308], ["d", 66, 61, 0.6, 4, 15914308], ["d", 66, 70, 0.6, 4, 15914308], ["d", 66, 79, 0.6, 4, 15914308], ["d", 66, 88, 0.6, 4, 15914308], ["d", 66, 97, 0.6, 4, 15914308], ["d", 66, 106, 0.6, 4, 15914308], ["d", 66, 115, 0.6, 4, 15914308], ["d", 66, 124, 0.6, 4, 15914308], ["d", 66, 133, 0.6, 4, 15914308], ["d", 66, 142, 0.6, 4, 15914308], ["d", 66, 151, 0.6, 4, 15914308], ["d", 66, 160, 0.6, 4, 15914308], ["d", 66, 169, 0.6, 4, 15914308], ["d", 66, 178, 0.6, 4, 15914308], ["d", 66, 187, 0.6, 4, 15914308], ["d", 130, 4, 7, 192, 3817285], ["d", 133, 7, 0.6, 4, 15914308], ["d", 133, 16, 0.6, 4, 15914308], ["d", 133, 25, 0.6, 4, 15914308], ["d", 133, 34, 0.6, 4, 15914308], ["d", 133, 43, 0.6, 4, 15914308], ["d", 133, 52, 0.6, 4, 15914308], ["d", 133, 61, 0.6, 4, 15914308], ["d", 133, 70, 0.6, 4, 15914308], ["d", 133, 79, 0.6, 4, 15914308], ["d", 133, 88, 0.6, 4, 15914308], ["d", 133, 97, 0.6, 4, 15914308], ["d", 133, 106, 0.6, 4, 15914308], ["d", 133, 115, 0.6, 4, 15914308], ["d", 133, 124, 0.6, 4, 15914308], ["d", 133, 133, 0.6, 4, 15914308], ["d", 133, 142, 0.6, 4, 15914308], ["d", 133, 151, 0.6, 4, 15914308], ["d", 133, 160, 0.6, 4, 15914308], ["d", 133, 169, 0.6, 4, 15914308], ["d", 133, 178, 0.6, 4, 15914308], ["d", 133, 187, 0.6, 4, 15914308], ["w", 10, 10, 24, 2, 1.6, 9146234], ["w", 46, 10, 14, 2, 1.6, 9146234], ["w", 10, 10, 2, 50, 1.6, 9146234], ["w", 10, 58, 20, 2, 1.6, 9146234], ["w", 44, 58, 16, 2, 1.6, 9146234], ["w", 58, 10, 2, 20, 1.6, 9146234], ["w", 58, 42, 2, 18, 1.6, 9146234], ["w", 11, 11, 6, 6, 4.5, 6054472], ["w", 53, 11, 6, 6, 4.5, 6054472], ["w", 11, 53, 6, 6, 4.5, 6054472], ["w", 53, 53, 6, 6, 4.5, 6054472], ["w", 22, 18, 14, 9, 2.8, 6713424], ["w", 40, 18, 12, 8, 2.4, 5726794], ["w", 20, 42, 12, 8, 2.2, 6713424], ["car", 40, 38, 12, 7, 5003826], ["w", 10, 73, 9, 7, 1.9, 13127740], ["w", 27, 73, 9, 7, 1.9, 4157360], ["w", 44, 73, 9, 7, 1.9, 14272931], ["w", 10, 85, 9, 7, 1.9, 4157360], ["w", 27, 85, 9, 7, 1.9, 14272931], ["w", 44, 85, 9, 7, 1.9, 13127740], ["w", 10, 108, 9, 7, 1.9, 14272931], ["w", 27, 108, 9, 7, 1.9, 13127740], ["w", 44, 108, 9, 7, 1.9, 4157360], ["w", 10, 120, 9, 7, 1.9, 13127740], ["w", 27, 120, 9, 7, 1.9, 4157360], ["w", 44, 120, 9, 7, 1.9, 14272931], ["w", 74, 74, 9, 9, 7, 9261136], ["w", 88, 73, 9, 9, 5, 11187388], ["w", 104, 73, 9, 9, 8, 6970024], ["w", 117, 74, 9, 9, 6, 11187388], ["w", 73, 108, 9, 9, 4.5, 10130568], ["w", 117, 108, 9, 9, 5, 8164520], ["w", 87, 117, 9, 9, 3, 12761252], ["w", 105, 117, 9, 9, 3, 12089941], ["w", 146, 74, 20, 12, 3, 9214372], ["w", 170, 74, 16, 14, 3.6, 7306376], ["w", 144, 112, 28, 13, 3, 9214372], ["tk", 180, 115, 6], ["tk", 184, 96, 4], ["b", 150, 92], ["b", 155, 92], ["c", 165, 108, 2], ["w", 82, 146, 36, 20, 3.4, 14210272], ["w", 90, 143, 20, 3, 4.4, 14697882], ["car", 76, 174, 7, 12, 3104666], ["car", 90, 174, 7, 12, 10500666], ["car", 108, 174, 7, 12, 13684944], ["w", 142, 142, 8, 7, 1.4, 8018490], ["w", 156, 141, 8, 7, 1.7, 7042160], ["w", 178, 143, 8, 7, 2.0, 9062960], ["w", 141, 160, 8, 7, 1.4, 8018490], ["w", 182, 162, 8, 7, 1.7, 7042160], ["w", 144, 178, 8, 7, 2.0, 9062960], ["w", 160, 180, 8, 7, 1.4, 8018490], ["w", 176, 178, 8, 7, 1.7, 7042160], ["w", 158, 156, 14, 12, 3, 4862760], ["w", 140, 8, 20, 7, 3, 11047020], ["w", 166, 8, 26, 9, 4, 11047020], ["w", 184, 20, 8, 22, 3.5, 11047020], ["w", 148, 44, 10, 7, 1.5, 11047020], ["w", 164, 32, 12, 8, 1.6, 15773728], ["c", 176, 46, 2], ["c", 150, 28], ["w", 86, 18, 28, 20, 2, 7305818], ["w", 92, 22, 16, 12, 4, 8748908], ["w", 18, 166, 8, 8, 2, 10130568], ["l", 72, 78], ["l", 127, 78], ["l", 72, 122], ["l", 127, 122]], a: [14, 100], b: [186, 103], stations: [[100, 52], [52, 100], [150, 100], [50, 160], [126, 180]], parts2: [[66, 40], [100, 190], [134, 40], [30, 30], [176, 58]], parts: [[100, 10], [40, 188], [170, 190], [34, 100], [164, 100]] });
 
   // 1. Abandonadong Paliparan: bukás, may runway, mga hangar na puwedeng pasukan
   p = [];
@@ -808,6 +820,7 @@ function addMapDetails(g, map) {
     var blocked=false;
     for(var j=0;j<baseSolids.length;j++){var b=baseSolids[j];if(Math.abs(x-b.x)<b.w/2+1.2 && Math.abs(z-b.z)<b.d/2+1.2){blocked=true;break;}}
     if(blocked) continue;
+    if(map.roads && map.roads.some(function(r){ return x>wx(r[0])-1 && x<wx(r[0]+r[2])+1 && z>wx(r[1])-1 && z<wx(r[1]+r[3])+1; })) continue;
     if(i%5===0){
       // Chunky multi-canopy trees with visible trunk and shadowed foliage.
       var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.25,1.05,8),lam(0x594333)); trunk.position.set(x,0.52,z); trunk.castShadow=true; g.add(trunk);
@@ -959,7 +972,12 @@ function addDarkMapAtmosphere(g, map) {
 function updateDarkMapAtmosphere(dt) {
   for(var i=0;i<mapAtmosFx.length;i++){
     var f=mapAtmosFx[i];f.phase+=dt*f.speed;
-    if(f.kind==='fog'){
+    if(f.kind==='flame'||f.kind==='smoke'){
+      var t=f.phase%1, fire=f.kind==='flame', w=f.s*(fire?1.5*(1-t*0.7):0.9+t*2.4);
+      f.m.position.set(f.x+Math.sin(f.i*2.4+t*5)*f.s*0.35+(fire?0:t*1.8), f.y+0.3+t*f.s*(fire?2.2:5), f.z+Math.cos(f.i*1.7)*f.s*0.35);
+      f.m.scale.set(w,w*(fire?1.4:1),1);
+      f.m.material.opacity=fire?1-t:0.75*Math.sin(t*Math.PI);
+    } else if(f.kind==='fog'){
       f.m.position.x=f.baseX+Math.sin(f.phase)*1.4;
       f.m.position.z=f.baseZ+Math.cos(f.phase*0.7)*0.9;
       f.m.material.opacity=0.14+0.07*(0.5+0.5*Math.sin(f.phase));
@@ -975,6 +993,119 @@ function updateDarkMapAtmosphere(dt) {
   }
 }
 
+// ---------- Mga survivor: lumapit para magamot ----------
+var survObjs = [];
+function addSurvivors(g, m) {
+  var spots = m.id === "isla" ? [[66, 44], [134, 90], [90, 134], [44, 66], [172, 134], [100, 66]] : m.parts2;
+  survObjs = spots.map(function (s, i) {
+    var x = wx(s[0]), z = wx(s[1]), v = new THREE.Group(); v.position.set(x, 0, z); g.add(v);
+    function add(geo, color, px, py, pz) { var o = new THREE.Mesh(geo, lam(color)); o.position.set(px, py, pz); o.castShadow = true; v.add(o); return o; }
+    var shirt = [0xe8a33d, 0x3d8fe8, 0xd9d9d9][i % 3];
+    add(new THREE.BoxGeometry(0.22, 0.7, 0.24), 0x2b3550, -0.17, 0.35, 0);
+    add(new THREE.BoxGeometry(0.22, 0.7, 0.24), 0x2b3550, 0.17, 0.35, 0);
+    add(new THREE.BoxGeometry(0.66, 0.75, 0.4), shirt, 0, 1.07, 0);
+    add(new THREE.SphereGeometry(0.3, 12, 10), 0xf0c29a, 0, 1.73, 0);
+    add(new THREE.SphereGeometry(0.32, 12, 8, 0, 6.3, 0, 1.3), 0x4a2e1c, 0, 1.76, -0.03);
+    add(new THREE.BoxGeometry(0.4, 0.4, 0.2), 0xffffff, 0, 1.1, -0.3);
+    var wave = add(new THREE.BoxGeometry(0.17, 0.7, 0.19), shirt, 0.48, 1.55, 0);
+    add(new THREE.BoxGeometry(0.17, 0.65, 0.19), shirt, -0.46, 1.05, 0);
+    var mark = new THREE.Group(); mark.position.y = 2.7; v.add(mark);
+    var green = new THREE.MeshBasicMaterial({ color: 0x3dff7a });
+    mark.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.18), green), new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.18), green));
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.35, 28), new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09; v.add(ring);
+    return { x: x, z: z, mark: mark, ring: ring, wave: wave };
+  });
+}
+function updateSurvivors() {
+  survObjs.forEach(function (o, i) {
+    var ready = !(snap && snap.sv && snap.sv[i] === 0);
+    o.mark.visible = o.ring.visible = ready;
+    o.mark.rotation.y = time * 2; o.mark.position.y = 2.7 + Math.sin(time * 3 + i) * 0.15;
+    o.wave.rotation.z = -0.35 + (ready ? Math.sin(time * 6 + i) * 0.35 : 0);
+  });
+}
+function survivorHeal(p) {
+  if (p.hp >= 100) return;
+  if (!S.surv) S.surv = [];
+  survObjs.forEach(function (o, i) {
+    if (p.hp >= 100 || S.t < (S.surv[i] || 0) || dist(p.x, p.z, o.x, o.z) > 1.8) return;
+    p.hp = Math.min(100, p.hp + 35); S.surv[i] = S.t + 30;
+    burstAt(o.x, 1.4, o.z, "h", 10);
+    toastTo(p.id, "A survivor patched you up! +35 HP");
+  });
+}
+function showSpit(e) {
+  var m = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9dff2f }));
+  var t0 = performance.now(); scene.add(m);
+  (function fly() {
+    var t = (performance.now() - t0) / 350;
+    if (t >= 1) {
+      scene.remove(m);
+      var puddle = new THREE.Mesh(new THREE.CircleGeometry(1.4, 20), new THREE.MeshBasicMaterial({ color: 0x7ed321, transparent: true, opacity: 0.6, depthWrite: false }));
+      puddle.rotation.x = -Math.PI / 2; puddle.position.set(e.tx, 0.12, e.tz); scene.add(puddle);
+      setTimeout(function () { scene.remove(puddle); }, 1500);
+      return;
+    }
+    m.position.set(e.x + (e.tx - e.x) * t, 2 - t * 1.6 + Math.sin(t * Math.PI) * 1.8, e.z + (e.tz - e.z) * t);
+    requestAnimationFrame(fly);
+  })();
+}
+function showGadget(e) {
+  var g = new THREE.Group(), color = e.trap ? 0xb266ff : 0xff5fa8;
+  g.position.set(e.x, 0, e.z);
+  var mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  var ring = new THREE.Mesh(new THREE.RingGeometry(e.trap ? 0.4 : 0.7, e.trap ? 2.5 : 1.1, 28), mat);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; g.add(ring);
+  if (!e.trap) {
+    var toy = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), lam(0xffd23f)); toy.position.y = 0.6; g.add(toy);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lam(color)); head.position.y = 1.15; g.add(head);
+  }
+  dynGroup.add(g);
+  setTimeout(function () { dynGroup.remove(g); }, e.dur * 1000);
+}
+function addFire(g, x, z, y, size, withLight) {
+  function puff(inner, outer, add) {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var k = c.getContext("2d"), gr = k.createRadialGradient(32, 32, 2, 32, 32, 31);
+    gr.addColorStop(0, inner); gr.addColorStop(1, outer); k.fillStyle = gr; k.fillRect(0, 0, 64, 64);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    g.add(sp); return sp;
+  }
+  var i, o;
+  for (i = 0; i < 9; i++) {
+    o = { kind: "flame", m: puff(i % 3 ? "rgba(255,140,20,1)" : "rgba(255,230,120,1)", "rgba(255,40,0,0)", true), phase: i / 9, speed: 0.9 + (i % 3) * 0.2, x: x, y: y, z: z, s: size, i: i };
+    mapAtmosFx.push(o);
+  }
+  for (i = 0; i < 6; i++) mapAtmosFx.push({ kind: "smoke", m: puff("rgba(45,42,48,0.9)", "rgba(45,42,48,0)", false), phase: i / 6, speed: 0.22, x: x, y: y + size, z: z, s: size, i: i });
+  if (withLight) {
+    var pl = new THREE.PointLight(0xff7a22, 1.8, 13, 2); pl.position.set(x, y + 1.5, z); g.add(pl);
+    mapLampLights.push({ light: pl, base: 1.8, phase: x });
+  }
+}
+function addIsland(g) {
+  function mesh(geo, color, x, y, z) { var o = new THREE.Mesh(geo, lam(color)); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }
+  // dagat at batuhang baybayin
+  var sea = mesh(new THREE.PlaneGeometry(400, 400), 0x1f6f9c, 0, -0.4, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false;
+  for (var i = 0; i < 160; i++) {
+    var t = (i % 40) / 40 * HALF * 2 - HALF, e = HALF + 0.6 + (i % 3) * 0.3, side = Math.floor(i / 40);
+    mesh(new THREE.DodecahedronGeometry(1 + (i % 4) * 0.3), i % 2 ? 0x8b8478 : 0x6f6a62, side < 2 ? t : (side === 2 ? -e : e), -0.3, side < 2 ? (side ? e : -e) : t);
+  }
+  // radio tower
+  for (var k = 0; k < 8; k++) mesh(new THREE.CylinderGeometry(0.7 - k * 0.07, 0.77 - k * 0.07, 1, 4), k % 2 ? 0xf4f1ea : 0xd83a2e, wx(100), 4.5 + k, wx(28));
+  // parola
+  for (var h = 0; h < 5; h++) mesh(new THREE.CylinderGeometry(1.1 - h * 0.09, 1.19 - h * 0.09, 1.1, 14), h % 2 ? 0xf4f1ea : 0xd83a2e, wx(22), 2.55 + h * 1.1, wx(170));
+  var light = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff2a8 })); light.position.set(wx(22), 8.3, wx(170)); g.add(light);
+  // chimney, usok at sunog sa slums
+  [[152, 80], [160, 80]].forEach(function (c) { mesh(new THREE.CylinderGeometry(0.5, 0.65, 4, 12), 0xc4503c, wx(c[0]), 5, wx(c[1])); });
+  for (var s = 0; s < 4; s++) {
+    mesh(new THREE.SphereGeometry(0.5 + s * 0.2, 8, 6), 0xd8dde0, wx(152) + s * 0.5, 7.4 + s * 0.8, wx(80));
+    mesh(new THREE.ConeGeometry(0.6, 1.6, 6), s % 2 ? 0xffb020 : 0xff5a1a, wx(161 + s * 3), 3.7, wx(162)).material.emissive.setHex(0xaa3300);
+  }
+  [["MILITARY BASE", 35, 34], ["RADIO TOWER", 100, 44], ["QUARRY", 164, 24], ["RESIDENTIAL", 34, 98], ["CITY CENTER", 100, 84], ["FACTORY", 164, 100], ["MALL", 100, 156], ["SLUMS", 164, 150], ["LIGHTHOUSE", 24, 178]].forEach(function (d) {
+    var sp = labelSprite(d[0], "#ffffff"); sp.position.set(wx(d[1]), 6.5, wx(d[2])); sp.scale.set(5.4, 1.8, 1); g.add(sp);
+  });
+}
 function buildWorld(mapId, stT) {
   if (mapGroup) disposeGroup(mapGroup);
   if (dynGroup) disposeGroup(dynGroup);
@@ -994,7 +1125,12 @@ function buildWorld(mapId, stT) {
   m.shapes.forEach(function (s) { buildShape(mapGroup, m, s, wcol); });
   addMapDetails(mapGroup, m);
   addRuinedSetDressing(mapGroup, m);
-  addDarkMapAtmosphere(mapGroup, m);
+  if (m.id === "isla") addIsland(mapGroup); else addDarkMapAtmosphere(mapGroup, m);
+  addSurvivors(mapGroup, m);
+  if (m.id === "isla") { mapAtmosFx = []; mapLampLights = [];
+    [[164,162,3.2,1.8,1],[152,150,1.8,1,0],[182,150,0.2,1,1],[170,36,1.8,1.2,1],[66,100,0.2,0.9,0],[134,66,0.2,1,1],[100,134,0.2,0.9,0],[40,66,0.2,0.8,0]].forEach(function (f) { addFire(mapGroup, wx(f[0]), wx(f[1]), f[2], f[3], f[4]); });
+    scene.background.setHex(0x1a1c2e); scene.fog.color.setHex(0x3a2c38); scene.fog.near = 40; scene.fog.far = 100; ground.material.color.setHex(0x93ab85); }
+  renderer.toneMappingExposure = m.id === "isla" ? 0.74 : 0.66;
   // Soft broken-up dirt/grass patches at the map edge create a more authored MOBA arena.
   for(var edge=0;edge<28;edge++){
     var ea=edge/28*Math.PI*2, er=HALF-7+(edge%3)*0.7;
@@ -1283,7 +1419,7 @@ function livePlayers() { return plist().filter(function (p) { return !p.dead && 
 function nearestPlayer(x, z) {
   var best = null, bd = 1e9;
   plist().forEach(function (p) {
-    if (p.dead || p.boarded) return;
+    if (p.dead || p.boarded || p.ghost > 0) return;
     var d = dist(p.x, p.z, x, z);
     if (d < bd) { bd = d; best = p; }
   });
@@ -1298,6 +1434,12 @@ function spawnZombie(x, z) {
     state: "idle", tx: 0, tz: 0, st: 0, wt: Math.random() * 2, wa: Math.random() * 6.28, wOn: false,
     cd: 0.4, wind: 0, dead: false, deadT: 0, losT: Math.random() * 0.2, hurt: 0, np: null, pd: 999
   };
+  if (!runner && Math.random() < 0.18) { o.boom = true; o.hp = 5; o.speed *= 0.7; o.cd = 1.5; }
+  if (!o.boom && !runner) {
+    var roll = Math.random();
+    if (roll < 0.1) { o.hunter = true; o.speed *= 1.25; o.leap = 0; o.leapCd = 2; }
+    else if (roll < 0.18 && S.zombies.filter(function (q) { return q.witch && !q.dead; }).length < 2) { o.witch = true; o.hp = 8; }
+  }
   S.zombies.push(o);
   return o;
 }
@@ -1342,7 +1484,21 @@ function updateZombie(z, dt) {
   if (z.dead) { z.deadT += dt; return; }
   if (z.hurt > 0) z.hurt -= dt;
   if (z.slowT > 0) z.slowT = Math.max(0, z.slowT - dt);
+  if (S.traps && S.traps.some(function (t) { return S.t < t.until && dist(z.x, z.z, t.x, t.z) < 2.5; })) z.slowT = Math.max(z.slowT || 0, 1);
   var moveSpeed = z.speed * (z.slowT > 0 ? 0.4 : 1);
+  if (z.witch && !z.angry) {
+    var w = nearestPlayer(z.x, z.z);
+    z.state = "idle";
+    if (w && w.d < 3.5) { z.angry = true; z.state = "chase"; z.speed = 5.2; toastTo(w.p.id, "You startled the Witch! Run!"); }
+    else return;
+  }
+  if (z.leap > 0) {
+    z.leap -= dt;
+    z.x += z.lx * 15 * dt; z.z += z.lz * 15 * dt; resolveR(z, 0.6);
+    var hit = nearestPlayer(z.x, z.z);
+    if (!z.bit && hit && hit.d < 1.4) { z.bit = true; damagePlayer(hit.p, 12 + S.level); }
+    return;
+  }
   z.losT -= dt;
   if (z.losT <= 0) {
     z.losT = 0.2;
@@ -1351,16 +1507,40 @@ function updateZombie(z, dt) {
     z.los = !!n && (n.d < 5 || (n.d < 13 && lineClear(z.x, z.z, n.p.x, n.p.z)));
   }
   var tp = z.np;
-  if (tp && (tp.dead || tp.boarded)) { tp = null; z.np = null; z.pd = 999; z.los = false; }
+  if (tp && (tp.dead || tp.boarded || tp.ghost > 0)) { tp = null; z.np = null; z.pd = 999; z.los = false; }
   var dx = tp ? tp.x - z.x : 0, dz = tp ? tp.z - z.z : 0, pd = tp ? Math.sqrt(dx * dx + dz * dz) : 999;
+  var lure = S.decoys && S.decoys.filter(function (d) { return S.t < d.until && dist(z.x, z.z, d.x, d.z) < 14; })[0];
+  if (lure) { z.state = "investigate"; z.tx = lure.x; z.tz = lure.z; z.st = 1; z.wind = 0; z.los = false; tp = null; }
   if (z.state !== "chase" && z.los && tp) z.state = "chase";
   if (z.state === "chase" && (!tp || pd > 24)) { z.state = "investigate"; z.tx = tp ? tp.x : z.x; z.tz = tp ? tp.z : z.z; z.st = 6; }
 
-  if (z.state === "chase") {
+  if (z.hunter && z.state === "chase") {
+    z.leapCd -= dt;
+    if (z.leapCd <= 0 && z.los && pd > 3 && pd < 8) {
+      z.leap = 0.45; z.leapCd = 5; z.bit = false; z.lx = dx / pd; z.lz = dz / pd; z.wind = 0;
+      zface(z, dx, dz, 1);
+      return;
+    }
+  }
+  if (z.state === "chase" && z.boom) {
+    zface(z, dx, dz, dt);
+    if (z.wind > 0) {
+      z.wind -= dt;
+      if (z.wind <= 0) {
+        emit({ k: "sp", x: r2(z.x), z: r2(z.z), tx: r2(z.ax), tz: r2(z.az) });
+        if (tp && dist(tp.x, tp.z, z.ax, z.az) < 1.6) damagePlayer(tp, 8 + S.level);
+        z.cd = 3;
+      }
+    } else {
+      z.cd -= dt;
+      if (pd < 9 && z.los) { if (z.cd <= 0) { z.wind = 0.8; z.ax = tp.x; z.az = tp.z; } }
+      else stepToward(z, tp.x, tp.z, moveSpeed, dt);
+    }
+  } else if (z.state === "chase") {
     if (z.wind > 0) {
       zface(z, dx, dz, dt);
       z.wind -= dt;
-      if (z.wind <= 0) { if (pd < 2.2) damagePlayer(tp, 10 + S.level); z.cd = 1.1; }
+      if (z.wind <= 0) { if (pd < 2.2) damagePlayer(tp, (z.witch ? 30 : 10) + S.level); z.cd = 1.1; }
     } else {
       if (z.cd > 0) z.cd -= dt;
       if (pd < 1.7) { zface(z, dx, dz, dt); if (z.cd <= 0) z.wind = 0.5; }
@@ -1443,8 +1623,10 @@ function stepPlayer(p, dt) {
   if (p.cd > 0) p.cd -= dt;
   if (p.dash > 0) p.dash -= dt;
   if (p.inv > 0) p.inv -= dt;
+  if (p.ghost > 0) p.ghost -= dt;
   if (p.noHurt < 99) p.noHurt += dt;
   if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) respawnPlayer(p); return; }
+  if (!p.pz) survivorHeal(p);
   if (p.hp < 100 && p.noHurt > 6) p.hp = Math.min(100, p.hp + 4 * dt);
   if (p.pz) {
     var st = S.stations[p.pz.st];
@@ -1603,6 +1785,25 @@ function hostSkill(p) {
   } else if (p.role === "scout") {
     p.dash = 1.3;
     emit({ k: "pu", id: p.id, r: 2.2, c: 0x6d9cf0 });
+  } else if (p.role === "medic") {
+    emit({ k: "pu", id: p.id, r: 6, c: 0x6fe3b0 });
+    plist().forEach(function (q) {
+      if (q.team === p.team && !q.dead && !q.boarded && dist(p.x, p.z, q.x, q.z) <= 6) q.hp = Math.min(100, q.hp + 35);
+    });
+  } else if (p.role === "trapper") {
+    if (!S.traps) S.traps = [];
+    S.traps.push({ x: p.x, z: p.z, until: S.t + 20 });
+    emit({ k: "gd", x: r2(p.x), z: r2(p.z), dur: 20, trap: 1 });
+  } else if (p.role === "decoy") {
+    var lim = HALF - 2;
+    var tx = Math.max(-lim, Math.min(lim, p.x + Math.sin(p.ry) * 7)), tz = Math.max(-lim, Math.min(lim, p.z + Math.cos(p.ry) * 7));
+    if (!S.decoys) S.decoys = [];
+    S.decoys.push({ x: tx, z: tz, until: S.t + 6 });
+    emit({ k: "gd", x: r2(tx), z: r2(tz), dur: 6, trap: 0 });
+  } else if (p.role === "ghost") {
+    p.ghost = 5;
+    emit({ k: "pu", id: p.id, r: 2.5, c: 0xb9c8ee });
+    toastTo(p.id, "You vanished! Zombies can't see you for 5 seconds.");
   } else placeBarricade(p);
 }
 
@@ -1633,7 +1834,7 @@ function barsChanged() {
 var BOT_NAMES = ["Kuya Bot", "Ate Bot", "Tanod Bot", "Jepoy Bot", "Neneng Bot", "Dodong Bot"];
 var BOT_SPEED = 6.4;
 function botFill(list) {
-  var out = list.slice(), n = 0, roles = ["scout", "fighter", "builder"];
+  var out = list.slice(), n = 0, roles = ["scout", "fighter", "builder", "medic", "trapper", "decoy", "ghost"];
   ["A", "B"].forEach(function (t) {
     var have = out.filter(function (p) { return p.team === t; });
     while (have.length < 3) {
@@ -1686,7 +1887,7 @@ function botThink(p, dt) {
   var mates = members(p.team).filter(function (m) { return m !== p; });
   if (p.cd <= 0 && p.carry < 0) {
     var near = S.zombies.filter(function (z) { return !z.dead && dist(z.x, z.z, p.x, p.z) < 4.5; }).length;
-    if ((p.role === "fighter" && near >= 2) || (p.role === "scout" && near >= 1)) hostSkill(p);
+    if ((p.role === "fighter" && near >= 2) || (p.role === "scout" && near >= 1) || (/^(trapper|decoy|ghost)$/.test(p.role) && near >= 2) || (p.role === "medic" && plist().some(function (q) { return q.team === p.team && !q.dead && q.hp < 65 && dist(p.x, p.z, q.x, q.z) <= 6; }))) hostSkill(p);
   }
   if (dockCount(p.team) === TYPE_ORDER.length) {
     if (p.carry >= 0) dropCarried(p, p.x, p.z);
@@ -1855,8 +2056,9 @@ function buildSnap() {
     pl: plist().map(function (p) {
       return { i: p.id, x: r2(p.x), z: r2(p.z), r: r2(p.ry), h: Math.ceil(p.hp), d: p.dead ? 1 : 0, c: p.carry, s: p.dash > 0 ? 1 : 0, b: p.boarded ? 1 : 0, v: p.inv > 0 ? 1 : 0, cd: Math.ceil(p.cd), dt: Math.ceil(p.deadT), z: p.pz ? 1 : 0 };
     }),
-    z: Object.keys(S.bosses || {}).map(function (t) { var b = S.bosses[t]; return [b.id, r2(b.x), r2(b.z), r2(b.ry), 2, 0, b.hit > 0.8 ? 1 : 0, 2, 0]; }).concat(S.zombies.map(function (z) { return [z.id, r2(z.x), r2(z.z), r2(z.ry), z.state === "chase" ? 2 : z.state === "investigate" ? 1 : 0, z.dead ? 1 : 0, z.wind > 0 ? 1 : 0, z.runner ? 1 : 0, z.hurt > 0 ? 1 : 0]; })),
+    z: Object.keys(S.bosses || {}).map(function (t) { var b = S.bosses[t]; return [b.id, r2(b.x), r2(b.z), r2(b.ry), 2, 0, b.hit > 0.8 ? 1 : 0, 2, 0]; }).concat(S.zombies.map(function (z) { return [z.id, r2(z.x), r2(z.z), r2(z.ry), z.state === "chase" ? 2 : z.state === "investigate" ? 1 : 0, z.dead ? 1 : 0, z.wind > 0 ? 1 : 0, z.runner ? 1 : (z.boom ? 3 : (z.hunter ? 4 : (z.witch ? 5 : 0))), z.hurt > 0 ? 1 : 0]; })),
     pt: S.parts.map(function (q) { return [r2(q.x), r2(q.z), q.st, q.rep ? 1 : 0, q.drop ? 1 : 0, q.by, q.holder, q.open > 0 ? 1 : 0, q.free ? 1 : 0, r2(q.kx), r2(q.kz)]; }),
+    sv: survObjs.map(function (o, i) { return S.surv && S.t < S.surv[i] ? 0 : 1; }),
     mt: S.medkits.map(function (m) { return m.taken ? 1 : 0; }),
     bar: S.bars.map(function (b) { return [b.id, r2(b.x), r2(b.z), b.w, b.d]; }),
     dk: [DOCK_ORDER.map(function (t) { return S.dock.A[t] ? 1 : 0; }), DOCK_ORDER.map(function (t) { return S.dock.B[t] ? 1 : 0; })],
@@ -2196,7 +2398,11 @@ function makePV(q) {
   var roleStyle = {
     fighter:{accent:0xff4938, armor:0x76251f, cloth:0x35151b, trim:0xffbd62},
     scout:{accent:0x45e5ff, armor:0x174d83, cloth:0x10263e, trim:0xb7f5ff},
-    builder:{accent:0x77f06c, armor:0x315b32, cloth:0x1c3524, trim:0xffd36a}
+    builder:{accent:0x77f06c, armor:0x315b32, cloth:0x1c3524, trim:0xffd36a},
+    medic:{accent:0x3dffb0, armor:0xe8ecec, cloth:0x1f6b52, trim:0xff5a5a},
+    trapper:{accent:0xb266ff, armor:0x4a2a6b, cloth:0x26163a, trim:0xd9b3ff},
+    decoy:{accent:0xff5fa8, armor:0x8a2455, cloth:0x3a1028, trim:0xffd23f},
+    ghost:{accent:0xdfe8ff, armor:0x6b7896, cloth:0x2b3145, trim:0xffffff}
   }[q.role] || {accent:0x65cfff,armor:0x34465b,cloth:0x202b3b,trim:0xc6a66a};
   var accent = roleStyle.accent;
   var g = new THREE.Group(), upper = new THREE.Group();
@@ -2313,6 +2519,14 @@ function makePV(q) {
     pack.position.set(0,1.28,-0.62); g.add(pack);
     var packGlow = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.10,0.06),glowMat);
     packGlow.position.set(0,1.38,-0.79); g.add(packGlow);
+  } else if(q.role === "medic"){
+    // Puting backpack na may pulang krus.
+    var kit = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.72,0.36),lam(0xf2f2f2));
+    kit.position.set(0,1.28,-0.62); g.add(kit);
+    [[0.42,0.13],[0.13,0.42]].forEach(function(d){
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(d[0],d[1],0.05),new THREE.MeshBasicMaterial({color:0xe53935}));
+      bar.position.set(0,1.28,-0.82); g.add(bar);
+    });
   } else if(q.role === "builder"){
     // Broad utility backpack, hard-cap helmet and visible tool hammer.
     var pack = new THREE.Mesh(new THREE.BoxGeometry(0.76,0.82,0.40),armorMat);
@@ -2450,6 +2664,25 @@ function makeZV(kind) {
   } else {
     var torn=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.58,0.10),cloth);
     torn.position.set(0.48,1.05,-0.18); torn.rotation.z=-0.18; g.add(torn);
+  }
+  if (kind === 3) {
+    var fat = lam(0x9bb04a), sac = new THREE.MeshBasicMaterial({ color: 0xc6ff3d });
+    var belly = new THREE.Mesh(new THREE.SphereGeometry(0.72, 14, 12), fat); belly.position.set(0, 1.2, 0.12); belly.scale.set(1.1, 1, 0.95); belly.castShadow = true; g.add(belly);
+    [[-0.4, 1.45, 0.7], [0.35, 1.05, 0.78], [0.1, 1.55, 0.72], [0.55, 1.75, 0.2]].forEach(function (q) {
+      var b = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), sac); b.position.set(q[0], q[1], q[2]); g.add(b);
+    });
+    g.scale.set(1.2, 1.05, 1.2);
+  }
+  if (kind === 4) {
+    var hood = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 8, 0, 6.3, 0, 1.9), lam(0x232a3a)); hood.position.set(0, 2.16, -0.06); g.add(hood);
+    var top = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.8, 0.58), lam(0x2b3348)); top.position.y = 1.35; top.castShadow = true; g.add(top);
+    g.scale.set(0.95, 0.9, 0.95);
+  } else if (kind === 5) {
+    var dress = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.5, 12), lam(0xe6e1ea)); dress.position.y = 0.95; dress.castShadow = true; g.add(dress);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 8, 0, 6.3, 0, 2), lam(0xf4f4f8)); hair.position.set(0, 2.18, -0.08); hair.scale.y = 1.25; g.add(hair);
+    var back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1, 0.18), lam(0xf4f4f8)); back.position.set(0, 1.7, -0.36); g.add(back);
+    var aura = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.5, 40), new THREE.MeshBasicMaterial({ color: 0xd94fff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.08; g.add(aura);
   }
   var o={g:g,aL:aL,aR:aR,lL:lL,lR:lR,x:0,z:0,tx:0,tz:0,ry:0,tr:0,px:0,pz:0,ph:Math.random()*6,st:0,dead:0,wind:0,hurt:0,deadT:0,seen:0};
   if(runner) g.scale.setScalar(0.92);
@@ -2787,6 +3020,8 @@ function handleEv
   if (e.k === "n") noiseRing(e.x, e.z, e.r);
   else if (e.k === "b") burst(e.x, e.y, e.z, e.c === "h" ? PM.heal : PM.green, e.n || 8);
   else if (e.k === "pu") pulseAt(e.id, e.c, e.r);
+  else if (e.k === "gd") showGadget(e);
+  else if (e.k === "sp") showSpit(e);
   else if (e.k === "sk") {
     if (pvs[e.id]) pvs[e.id].atkT = 0.25;
     if (e.id === myId) { var m = myInfo(); if (m && m.role === "fighter") SFX.stomp(); else SFX.skill(); }
@@ -3498,6 +3733,7 @@ function frame(now) {
   var dt = Math.min(0.05, (now - last) / 1000);
   last = now; time += dt;
   updateDarkMapAtmosphere(dt);
+  updateSurvivors();
   if (phase === "play") playFrame(dt); else menuFrame(dt);
 
   for (var fi = fxList.length - 1; fi >= 0; fi--) {
